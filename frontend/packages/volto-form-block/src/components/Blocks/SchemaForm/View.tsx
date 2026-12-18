@@ -4,6 +4,7 @@ import { defineMessages, useIntl } from 'react-intl';
 import { Form } from '@plone/volto/components/manage/Form';
 import { submitForm } from '@plone/volto-form-block/actions/form';
 import ThankYou from '@plone/volto-form-block/components/ThankYou/ThankYou';
+import { clearStoredFormState } from '@plone/volto-form-block/helpers/storage';
 import { flattenToAppURL } from '@plone/volto/helpers/Url/Url';
 import { tryParseJSON } from '@plone/volto/helpers/FormValidation/FormValidation';
 import { extractInvariantErrors } from '@plone/volto/helpers/FormValidation/FormValidation';
@@ -274,33 +275,7 @@ const FormBlockView = ({ data, id, path }: FormBlockViewProps) => {
         setSubmitted(true);
         setSubmittedData(submitData);
 
-        // Clear error
-        let captchaErrors;
-        try {
-          captchaErrors = JSON.parse(localStorage.getItem('formBlocksError'));
-          if (!captchaErrors) {
-            captchaErrors = {};
-          }
-        } catch (error) {
-          captchaErrors = {};
-        }
-
-        delete captchaErrors[id];
-        localStorage.setItem('formBlocks', JSON.stringify(captchaErrors));
-
-        // Clear localstorage
-        let localStorageData;
-        try {
-          localStorageData = JSON.parse(localStorage.getItem('formBlocks'));
-        } catch (error) {
-          localStorageData = {};
-        }
-
-        delete localStorageData[id];
-        localStorage.setItem(
-          'formBlocksError',
-          JSON.stringify(localStorageData),
-        );
+        clearStoredFormState(id);
 
         // Redirect after submit
         if (

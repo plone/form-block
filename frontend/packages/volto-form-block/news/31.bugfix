@@ -1,0 +1,1 @@
+Fixed the form view overwriting the saved drafts of all other form blocks after a successful submit: the draft and the error map each stay under their own `localStorage` key.
