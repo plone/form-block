@@ -1,11 +1,24 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearStoredFormState } from './storage';
 
 const read = (key: string) => JSON.parse(localStorage.getItem(key) as string);
 
 describe('clearStoredFormState', () => {
+  const original = globalThis.localStorage;
+
+  // The Volto test setup replaces `localStorage` with stubs that store nothing.
   beforeEach(() => {
-    localStorage.clear();
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => void store.set(key, value),
+      removeItem: (key: string) => void store.delete(key),
+      clear: () => store.clear(),
+    });
+  });
+
+  afterEach(() => {
+    vi.stubGlobal('localStorage', original);
   });
 
   it('removes only the submitted form from both maps', () => {
