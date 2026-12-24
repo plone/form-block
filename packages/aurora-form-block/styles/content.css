@@ -1,0 +1,145 @@
+/*
+ * The form block in Plone Aurora. Loaded inside the `plone-content` layer, in
+ * the Public UI and in the editor. The fields and the buttons are Quanta's:
+ * this is only what goes around them. The selectors stay inside `:where()`, so
+ * a theme overrides them.
+ */
+
+:where(.block-schemaForm__container) {
+  max-width: 100%;
+}
+
+:where(.block-schemaForm__heading) {
+  margin-bottom: 1.5rem;
+}
+
+:where(.block-schemaForm__heading > *) {
+  margin: 0 0 0.5rem;
+}
+
+:where(.block-schemaForm__form) {
+  /*
+   * Quanta's grey for labels, placeholders and hints has too little contrast on
+   * the background of its fields (4.3:1, and WCAG AA asks for 4.5:1).
+   */
+  --color-quanta-pigeon: var(--quanta-iron);
+  --quanta-pigeon: var(--quanta-iron);
+
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* Quanta's time field has no box of its own. */
+:where(.block-schemaForm__time) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+:where(.block-schemaForm__time > [role='group']) {
+  display: flex;
+  min-width: 13rem;
+  height: 3rem;
+  align-items: center;
+  border-radius: 0.375rem;
+  background: var(--quanta-snow, transparent);
+  font-size: 0.875rem;
+}
+
+:where(.block-schemaForm__fieldset) {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  gap: 1.25rem;
+}
+
+:where(.block-schemaForm__fieldset > legend) {
+  padding: 0;
+  margin-bottom: 1rem;
+  color: var(--quanta-denim, inherit);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+:where(.block-schemaForm__buttons) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+:where(.block-schemaForm__required) {
+  display: inline-block;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--quanta-rose, currentcolor);
+  margin-inline-start: 0.25rem;
+}
+
+:where(.block-schemaForm__failure) {
+  padding: 0.75rem 1rem;
+  border-radius: 0.375rem;
+  margin: 0;
+  background: var(--quanta-ballet, transparent);
+  color: var(--quanta-wine, inherit);
+}
+
+:where(.block-schemaForm__error) {
+  margin: 0;
+  color: var(--quanta-candy, inherit);
+  font-size: 0.75rem;
+}
+
+:where(.block-schemaForm__notice) {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+}
+
+:where(.block-schemaForm__static-text > :first-child) {
+  margin-top: 0;
+}
+
+:where(.block-schemaForm__static-text > :last-child) {
+  margin-bottom: 0;
+}
+
+/* Off the page rather than `display: none`, which some bots notice. */
+:where(.block-schemaForm__honeypot) {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+:where(.block-schemaForm__success) {
+  display: flex;
+  align-items: center;
+  margin: 0 0 1rem;
+  font-weight: 600;
+  gap: 0.5rem;
+}
+
+:where(.block-schemaForm__thank-you:focus) {
+  outline: none;
+}
+
+:where(.block-schemaForm__answers dl) {
+  display: grid;
+  margin: 0;
+  gap: 0.5rem 1.5rem;
+  grid-template-columns: minmax(8rem, 1fr) 2fr;
+}
+
+:where(.block-schemaForm__answers dt) {
+  font-weight: 600;
+}
+
+:where(.block-schemaForm__answers dd) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

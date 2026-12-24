@@ -1,0 +1,134 @@
+{
+  "__version__": "1.0.0",
+  "_blob_files_": [],
+  "_data_files_": [
+    "plone_site_root/data.json",
+    "79afed4dea8d410aa758e727361f098d/data.json",
+    "a3b34f1ba7a0497ab14f15de1f46b711/data.json",
+    "756393fb0a7444daac4ed7198120014d/data.json",
+    "3a99320001f84752b94ecf5786a05ecd/data.json",
+    "0c0baf3e27f74d589748ba78f45c48f1/data.json",
+    "e2160e6527314c25a404511e1dd0309f/data.json"
+  ],
+  "default_page": {},
+  "local_permissions": {
+    "0c0baf3e27f74d589748ba78f45c48f1": {},
+    "3a99320001f84752b94ecf5786a05ecd": {},
+    "756393fb0a7444daac4ed7198120014d": {},
+    "79afed4dea8d410aa758e727361f098d": {},
+    "a3b34f1ba7a0497ab14f15de1f46b711": {},
+    "e2160e6527314c25a404511e1dd0309f": {},
+    "plone_site_root": {
+      "Add portal member": {
+        "acquire": false,
+        "roles": [
+          "Manager",
+          "Site Administrator",
+          "Owner"
+        ]
+      },
+      "Content rules: Manage rules": {
+        "acquire": false,
+        "roles": [
+          "Manager",
+          "Site Administrator"
+        ]
+      },
+      "Set own password": {
+        "acquire": false,
+        "roles": [
+          "Authenticated",
+          "Manager",
+          "Site Administrator"
+        ]
+      },
+      "Set own properties": {
+        "acquire": false,
+        "roles": [
+          "Authenticated",
+          "Manager",
+          "Site Administrator"
+        ]
+      },
+      "Show Toolbar": {
+        "acquire": false,
+        "roles": [
+          "Authenticated"
+        ]
+      },
+      "plone.resource: Export ZIP file": {
+        "acquire": false,
+        "roles": [
+          "Manager"
+        ]
+      },
+      "plone.resourceeditor: Manage Sources": {
+        "acquire": false,
+        "roles": [
+          "Manager",
+          "Site Administrator"
+        ]
+      }
+    }
+  },
+  "local_roles": {
+    "0c0baf3e27f74d589748ba78f45c48f1": {
+      "local_roles": {
+        "admin": [
+          "Owner"
+        ]
+      }
+    },
+    "3a99320001f84752b94ecf5786a05ecd": {
+      "local_roles": {
+        "admin": [
+          "Owner"
+        ]
+      }
+    },
+    "756393fb0a7444daac4ed7198120014d": {
+      "local_roles": {
+        "admin": [
+          "Owner"
+        ]
+      }
+    },
+    "79afed4dea8d410aa758e727361f098d": {
+      "local_roles": {
+        "admin": [
+          "Owner"
+        ]
+      }
+    },
+    "a3b34f1ba7a0497ab14f15de1f46b711": {
+      "local_roles": {
+        "admin": [
+          "Owner"
+        ]
+      }
+    },
+    "e2160e6527314c25a404511e1dd0309f": {
+      "local_roles": {
+        "admin": [
+          "Owner"
+        ]
+      }
+    },
+    "plone_site_root": {
+      "local_roles": {
+        "admin": [
+          "Owner"
+        ]
+      }
+    }
+  },
+  "ordering": {
+    "0c0baf3e27f74d589748ba78f45c48f1": 3,
+    "3a99320001f84752b94ecf5786a05ecd": 1,
+    "756393fb0a7444daac4ed7198120014d": 0,
+    "79afed4dea8d410aa758e727361f098d": 41,
+    "a3b34f1ba7a0497ab14f15de1f46b711": 2,
+    "e2160e6527314c25a404511e1dd0309f": 42
+  },
+  "relations": []
+}

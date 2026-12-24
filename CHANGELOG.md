@@ -9,7 +9,7 @@
 <!-- towncrier release notes start -->
 ## 1.0.0a5 (2026-12-23)
 
-### Backend
+### plone.formblock
 
 
 #### Breaking changes:
@@ -23,7 +23,7 @@
 - Improved the handling of submitted values in emails and in the CSV export. @ericof 
 - Support current versions of ``pyotp`` for the codes that verify an email address. @ericof
 
-### Frontend
+### @plone/volto-form-block
 
 #### Bugfix
 
@@ -34,7 +34,7 @@
 No significant changes.
 ## 1.0.0a4 (2026-11-12)
 
-### Backend
+### plone.formblock
 
 
 #### New features:
@@ -48,7 +48,7 @@ No significant changes.
 
 
 
-### Frontend
+### @plone/volto-form-block
 
 #### Feature
 
@@ -66,7 +66,7 @@ No significant changes.
 
 ## 1.0.0a3 (2026-07-07)
 
-### Backend
+### plone.formblock
 
 
 #### New features:
@@ -90,7 +90,7 @@ No significant changes.
 
 
 
-### Frontend
+### @plone/volto-form-block
 
 #### Feature
 
@@ -111,7 +111,7 @@ No significant changes.
 
 ## 1.0.0a2 (2026-06-18)
 
-### Backend
+### plone.formblock
 
 
 #### Bug fixes:
@@ -139,7 +139,7 @@ No significant changes.
 
 
 
-### Frontend
+### @plone/volto-form-block
 
 #### Feature
 
@@ -183,14 +183,14 @@ No significant changes.
 
 ## 1.0.0-alpha.1 (2026-03-04)
 
-### Frontend
+### @plone/volto-form-block
 #### Internal
 
 - Pending backports from the feature branches. @robgietema
 
 ## 1.0.0-alpha.0 (2025-11-14)
 
-### Frontend
+### @plone/volto-form-block
 #### Internal
 
 - Move to the new setup @sneridagh [#109](https://github.com/plone/form-block/issue/109)

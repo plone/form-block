@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<registry>
+  <records interface="plone.formwidget.recaptcha.interfaces.IReCaptchaSettings">
+    <!-- The test keys that Google publishes, for reCAPTCHA v2 only: the page
+       shows, and submitting the form needs v3 keys of your own. -->
+    <value key="public_key">6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI</value>
+    <value key="private_key">6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe</value>
+    <value key="display_theme">light</value>
+    <value key="display_type">image</value>
+    <value key="display_size">normal</value>
+    <value key="api_version">v3</value>
+    <value key="v3_score_threshold">50</value>
+  </records>
+</registry>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<registry>
+  <records interface="plone.formwidget.hcaptcha.interfaces.IHCaptchaSettings">
+    <!-- The test keys that hCaptcha publishes. They accept every visitor. -->
+    <value key="public_key">10000000-ffff-ffff-ffff-000000000001</value>
+    <value key="private_key">0x0000000000000000000000000000000000000000</value>
+    <value key="display_theme">light</value>
+    <value key="display_type">image</value>
+    <value key="display_size">normal</value>
+  </records>
+</registry>

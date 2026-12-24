@@ -1,0 +1,346 @@
+{
+  "@id": "/event-registration",
+  "@type": "Document",
+  "UID": "e2160e6527314c25a404511e1dd0309f",
+  "allow_discussion": null,
+  "blocks": {
+    "3c480084-0bec-5ee3-a530-e96a1170273a": {
+      "@type": "description"
+    },
+    "71039e6c-de90-565a-8cd7-89b263271615": {
+      "@type": "slate",
+      "plaintext": "This form has every type of field, in two fieldsets.",
+      "value": [
+        {
+          "children": [
+            {
+              "text": "This form has every type of field, in two fieldsets."
+            }
+          ],
+          "type": "p"
+        }
+      ]
+    },
+    "e1407479-3136-56c0-9908-bb02fb0339e2": {
+      "@type": "title"
+    },
+    "ff5c8641-fc7d-57a1-8d99-e15308e88ca1": {
+      "@type": "schemaForm",
+      "cancel_label": "Start over",
+      "confirmation_recipients": "${email}",
+      "data_wipe": -1,
+      "description": "Tell us who you are and what you need.",
+      "recipients": "noreply@plone.org",
+      "schema": {
+        "fieldsets": [
+          {
+            "fields": [
+              "name",
+              "email",
+              "about",
+              "experience",
+              "ticket",
+              "topics",
+              "sessions",
+              "agree"
+            ],
+            "id": "default",
+            "title": "About you"
+          },
+          {
+            "fields": [
+              "intro",
+              "people",
+              "arrival",
+              "dinner",
+              "call",
+              "document",
+              "source"
+            ],
+            "id": "visit",
+            "title": "Your visit"
+          }
+        ],
+        "properties": {
+          "about": {
+            "factory": "textarea",
+            "id": "about",
+            "maxLength": 500,
+            "title": "About you",
+            "type": "string",
+            "widget": "textarea"
+          },
+          "agree": {
+            "factory": "label_boolean_field",
+            "id": "agree",
+            "title": "I accept the code of conduct",
+            "type": "boolean"
+          },
+          "arrival": {
+            "factory": "label_date_field",
+            "id": "arrival",
+            "title": "Arrival",
+            "type": "string",
+            "widget": "date"
+          },
+          "call": {
+            "factory": "time",
+            "id": "call",
+            "title": "Best time to call you",
+            "type": "string",
+            "widget": "time"
+          },
+          "dinner": {
+            "factory": "label_datetime_field",
+            "id": "dinner",
+            "title": "Dinner",
+            "type": "string",
+            "widget": "datetime"
+          },
+          "document": {
+            "accept": ".pdf, image/*",
+            "description": "A PDF file or an image of up to 1 MB.",
+            "factory": "File Upload",
+            "id": "document",
+            "size": 1048576,
+            "title": "Poster",
+            "type": "object"
+          },
+          "email": {
+            "description": "We send the confirmation to this address.",
+            "factory": "label_email",
+            "id": "email",
+            "title": "Email",
+            "type": "string",
+            "widget": "email"
+          },
+          "experience": {
+            "choices": [
+              [
+                "None yet",
+                "None yet"
+              ],
+              [
+                "One year",
+                "One year"
+              ],
+              [
+                "Several years",
+                "Several years"
+              ]
+            ],
+            "factory": "label_choice_field",
+            "id": "experience",
+            "title": "Experience with Plone",
+            "type": "string",
+            "values": [
+              "None yet",
+              "One year",
+              "Several years"
+            ]
+          },
+          "intro": {
+            "default": {
+              "content-type": "text/html",
+              "data": "<p>The venue opens at <strong>8:30</strong>. Tell us when you arrive.</p>",
+              "encoding": "utf8"
+            },
+            "factory": "static_text",
+            "id": "intro",
+            "title": "Introduction",
+            "type": "object",
+            "widget": "static_text"
+          },
+          "name": {
+            "factory": "label_text_field",
+            "id": "name",
+            "placeholder": "Ada Lovelace",
+            "title": "Name",
+            "type": "string"
+          },
+          "people": {
+            "default": 1,
+            "factory": "number",
+            "id": "people",
+            "title": "Number of people",
+            "type": "number"
+          },
+          "sessions": {
+            "choices": [
+              [
+                "Theming",
+                "Theming"
+              ],
+              [
+                "Blocks",
+                "Blocks"
+              ],
+              [
+                "Forms",
+                "Forms"
+              ],
+              [
+                "Search",
+                "Search"
+              ],
+              [
+                "Testing",
+                "Testing"
+              ],
+              [
+                "Deployment",
+                "Deployment"
+              ]
+            ],
+            "factory": "checkbox_group",
+            "id": "sessions",
+            "title": "Sessions",
+            "type": "array",
+            "values": [
+              "Theming",
+              "Blocks",
+              "Forms",
+              "Search",
+              "Testing",
+              "Deployment"
+            ],
+            "widget": "checkbox_group"
+          },
+          "source": {
+            "default": "website",
+            "factory": "hidden",
+            "id": "source",
+            "queryParameterName": "source",
+            "title": "Source",
+            "type": "string",
+            "widget": "hidden"
+          },
+          "ticket": {
+            "choices": [
+              [
+                "In person",
+                "In person"
+              ],
+              [
+                "Online",
+                "Online"
+              ]
+            ],
+            "default": "In person",
+            "factory": "radio_group",
+            "id": "ticket",
+            "title": "Ticket",
+            "type": "string",
+            "values": [
+              "In person",
+              "Online"
+            ],
+            "widget": "radio_group"
+          },
+          "topics": {
+            "choices": [
+              [
+                "Volto",
+                "Volto"
+              ],
+              [
+                "Aurora",
+                "Aurora"
+              ],
+              [
+                "Backend",
+                "Backend"
+              ]
+            ],
+            "default": "Aurora",
+            "factory": "checkbox_group",
+            "id": "topics",
+            "title": "Topics",
+            "type": "array",
+            "values": [
+              "Volto",
+              "Aurora",
+              "Backend"
+            ],
+            "widget": "checkbox_group"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "ticket",
+          "agree"
+        ]
+      },
+      "send": true,
+      "send_confirmation": true,
+      "sender": "noreply@plone.org",
+      "sender_name": "Plone",
+      "show_cancel": true,
+      "store": true,
+      "subject": "Join the workshop",
+      "submit_label": "Join",
+      "success": "Thank you! You have submitted the following data:",
+      "thankyou": "See you there, ${name}!\n${formfields}",
+      "title": "Join the workshop"
+    }
+  },
+  "blocks_layout": {
+    "items": [
+      "e1407479-3136-56c0-9908-bb02fb0339e2",
+      "3c480084-0bec-5ee3-a530-e96a1170273a",
+      "71039e6c-de90-565a-8cd7-89b263271615",
+      "ff5c8641-fc7d-57a1-8d99-e15308e88ca1"
+    ]
+  },
+  "changeNote": "",
+  "contributors": [],
+  "created": "2026-12-24T02:04:02+00:00",
+  "creators": [
+    "admin"
+  ],
+  "description": "A form with every type of field",
+  "effective": "2026-12-24T02:04:02+00:00",
+  "exclude_from_nav": false,
+  "expires": null,
+  "exportimport.constrains": {},
+  "exportimport.conversation": [],
+  "id": "event-registration",
+  "is_folderish": true,
+  "language": "##DEFAULT##",
+  "layout": "document_view",
+  "lock": {
+    "locked": false,
+    "stealable": true
+  },
+  "modified": "2026-12-24T02:04:02+00:00",
+  "nav_title": null,
+  "preview_caption_link": null,
+  "review_state": "published",
+  "rights": "",
+  "subjects": [],
+  "title": "Event registration",
+  "type_title": "Page",
+  "version": "current",
+  "versioning_enabled": true,
+  "workflow_history": {
+    "simple_publication_workflow": [
+      {
+        "action": null,
+        "actor": "admin",
+        "comments": "",
+        "review_state": "private",
+        "time": "2026-12-24T02:04:02+00:00"
+      },
+      {
+        "action": "publish",
+        "actor": "admin",
+        "comments": "",
+        "review_state": "published",
+        "time": "2026-12-24T02:04:02+00:00"
+      }
+    ]
+  },
+  "working_copy": null,
+  "working_copy_of": null
+}
