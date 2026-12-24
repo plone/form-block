@@ -7,10 +7,13 @@ import hashlib
 import hmac
 import json
 import pyotp
+import time
 
 
-# A code is valid for one step, plus one step of tolerance.
 EMAIL_OTP_LIFETIME = 5 * 60
+
+# pyotp refuses long steps, so a code is checked against each step of its lifetime.
+EMAIL_OTP_STEP = 30
 
 failed_attempts = Throttle(limit=10, period=2 * EMAIL_OTP_LIFETIME)
 
@@ -26,7 +29,16 @@ def _get_totp(uid: str, email: str) -> pyotp.TOTP:
     digest = hmac.new(
         secret.encode(), _get_key(uid, email).encode(), hashlib.sha256
     ).digest()
-    return pyotp.TOTP(base64.b32encode(digest).decode(), interval=EMAIL_OTP_LIFETIME)
+    return pyotp.TOTP(base64.b32encode(digest).decode(), interval=EMAIL_OTP_STEP)
+
+
+def _is_current(totp: pyotp.TOTP, token: str) -> bool:
+    """Check if a code was generated within its lifetime."""
+    now = int(time.time())
+    return any(
+        hmac.compare_digest(totp.at(now - age).encode(), token.encode(errors="replace"))
+        for age in range(0, EMAIL_OTP_LIFETIME + 1, EMAIL_OTP_STEP)
+    )
 
 
 def generate_email_token(uid: str = "", email: str = "") -> str:
@@ -42,7 +54,7 @@ def validate_email_token(uid: str = "", email: str = "", token: str = "") -> boo
     key = _get_key(uid, email)
     if not token or failed_attempts.is_exhausted(key):
         return False
-    if _get_totp(uid, email).verify(str(token), valid_window=1):
+    if _is_current(_get_totp(uid, email), str(token)):
         return True
     failed_attempts.hit(key)
     return False

@@ -25,7 +25,9 @@ class TestOTP:
         token = otp.generate_email_token(self.uid, self.email)
         assert otp.validate_email_token(self.uid, self.email.upper(), token) is True
 
-    @pytest.mark.parametrize("minutes,valid", [(0, True), (-5, True), (-11, False)])
+    @pytest.mark.parametrize(
+        "minutes,valid", [(0, True), (-4, True), (-6, False), (6, False)]
+    )
     def test_token_expires(self, minutes, valid):
         token = self.token_at(minutes)
         assert otp.validate_email_token(self.uid, self.email, token) is valid
