@@ -49,7 +49,7 @@ Everyone fills it in, and only editors build it.
 
 A bundler can't split one module between two files.
 The core therefore has separate entries for visitors and for editors.
-In Plone Aurora, the form builder and the stored answers load only when someone edits a page.
+In both frontends, the form builder and the stored answers load only when someone edits a page.
 
 (architecture-data-label)=
 

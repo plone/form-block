@@ -1,11 +1,17 @@
+import loadable from '@loadable/component';
 import type { SchemaFormConfig } from '@plone/volto-form-block/types/blocks';
 import formSVG from '@plone/volto/icons/form.svg';
 import {
   schemaFormBlockSchema,
   schemaFormDefaults,
 } from '@plone/volto-form-block/components/Blocks/SchemaForm/schema';
-import schemaFormBlockEdit from '@plone/volto-form-block/components/Blocks/SchemaForm/Edit';
 import schemaFormBlockView from '@plone/volto-form-block/components/Blocks/SchemaForm/View';
+
+// Only editors need the form builder and the stored answers: visitors don't
+// download them.
+const schemaFormBlockEdit = loadable(
+  () => import('@plone/volto-form-block/components/Blocks/SchemaForm/Edit'),
+);
 
 const schemaFormBlock: SchemaFormConfig = {
   id: 'schemaForm',
