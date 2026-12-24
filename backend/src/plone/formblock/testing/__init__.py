@@ -27,14 +27,6 @@ class Layer(PloneSandboxLayer):
         quickInstallProduct(portal, "collective.MockMailHost")
         applyProfile(portal, "collective.MockMailHost:default")
 
-        # Mock the validate email token function
-        def validate_email_token_mock(*args, **kwargs):
-            return True
-
-        from plone.formblock import utils
-
-        utils.validate_email_token = validate_email_token_mock
-
 
 FIXTURE = Layer()
 

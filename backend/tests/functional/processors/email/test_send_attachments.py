@@ -1,3 +1,5 @@
+from plone.formblock.utils import generate_email_token
+
 import base64
 import pytest
 
@@ -93,6 +95,7 @@ class TestEmailSendSuccess:
                     "email": "smith@doe.com",
                 },
                 "block_id": "form-id",
+                "otp": generate_email_token("form-id", "smith@doe.com"),
             },
             commit=True,
         )

@@ -5,9 +5,23 @@ from plone.restapi.serializer.converters import json_compatible
 from zope.component import getMultiAdapter
 
 import csv
+import re
 
 
 SKIP_ATTRS = ["block_id", "fields_labels", "fields_order"]
+
+FORMULA_PATTERN = re.compile(r"\s*[=+\-@\uff1d\uff0b\uff0d\uff20]|[\t\r\n]")
+NUMBER_PATTERN = re.compile(r"[+-]?[0-9]+([.,][0-9]+)?")
+
+
+def as_text(value):
+    """Mark a text as such, if a spreadsheet would read it as a formula.
+
+    Signed numbers are kept as they are.
+    """
+    if not isinstance(value, str) or NUMBER_PATTERN.fullmatch(value):
+        return value
+    return f"'{value}" if FORMULA_PATTERN.match(value) else value
 
 
 class FormDataExportGet(BaseService):
@@ -90,9 +104,9 @@ class FormDataExportGet(BaseService):
             rows.append(data)
         columns.extend(fixed_columns)
         writer = csv.DictWriter(sbuf, fieldnames=columns, quoting=csv.QUOTE_ALL)
-        writer.writeheader()
+        writer.writerow({column: as_text(column) for column in columns})
         for row in rows:
-            writer.writerow(row)
+            writer.writerow({key: as_text(value) for key, value in row.items()})
         res = sbuf.getvalue()
         sbuf.close()
         return res

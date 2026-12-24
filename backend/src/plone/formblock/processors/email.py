@@ -9,17 +9,25 @@ from zExceptions import BadRequest
 from zope.component import adapter
 from zope.interface import implementer
 
+import html
+import logging
+
+
+logger = logging.getLogger(__name__)
+
 
 def template_vars_from_block(block: SchemaFormBlock, form_data: dict) -> dict:
     """Extract template variables from a form block.
 
-    Substituting variables if necessary.
+    Substituting variables if necessary. The submitted values are escaped, because
+    the header and the footer are HTML.
     """
+    values = utils.escape_values(form_data)
     attrs = ("mail_header", "mail_footer")
     template_vars = {}
     for attr in attrs:
         value = block.get(attr, {}).get("data", "")
-        template_vars[attr] = utils.substitute_variables(value, context=form_data)
+        template_vars[attr] = utils.substitute_variables(value, context=values)
     return template_vars
 
 
@@ -48,30 +56,41 @@ class EmailFormProcessor:
         text = tool.convertTo("text/plain", html, mimetype="text/html").getData()
         return text.strip()
 
-    def get_subject(self) -> str:
+    def get_subject(self, include_data: bool = True) -> str:
+        """Return the subject of the message.
+
+        :param include_data: Replace the variables with the submitted values.
+            Otherwise, they are removed.
+        """
+        fallback = self.block.get("title") or "Form Submission"
         subject = self.block.get("subject")
         schema_properties = self.block.get("schema", {}).get("properties", {})
         if not subject:
-            if "subject" in schema_properties:
-                subject = "${subject}"
-            else:
-                subject = self.block.get("title") or "Form Submission"
-        subject = utils.substitute_variables(subject, context=self.form_data)
-        return subject
+            subject = "${subject}" if "subject" in schema_properties else fallback
+        form_data = self.form_data if include_data else {}
+        values = {key: str(value) for key, value in form_data.items()}
+        subject = utils.single_line(utils.substitute_variables(subject, context=values))
+        return subject or fallback
 
     def get_value(self, field_id, default=None):
         return self.form_data.get(field_id, default)
 
-    def prepare_message(self, admin: bool = False) -> str:
+    def prepare_message(self, admin: bool = False, include_data: bool = True) -> str:
+        """Return the HTML body of the message.
+
+        :param admin: Add the information that is only for the administrators.
+        :param include_data: Add the submitted values.
+        """
         block = self.block
-        form_data = self.form_data
+        form_data = self.form_data if include_data else {}
+        records = self.records if include_data else []
         template = self.template
         template_vars = template_vars_from_block(block, form_data)
         admin_info = block.get("admin_info", "")
         properties = block.get("schema", {}).get("properties")
         form_fields = admin_info.replace("\n", "<br/>") + "<br/><br/>" if admin else ""
         form_fields += "<table>\n"
-        for record in self.records:
+        for record in records:
             factory = properties[record["field_id"]].get("factory", "")
             value = utils.format_property(factory, record["value"])
             template_vars[record["field_id"]] = value
@@ -81,11 +100,10 @@ class EmailFormProcessor:
             if record["field_id"] == "captchaWidget":
                 continue
 
-            form_fields += (
-                f'<tr><th align="left">{record["label"]}</th><td>{value}</td></tr>'
-            )
+            label = html.escape(str(record["label"]))
+            form_fields += f'<tr><th align="left">{label}</th><td>{value}</td></tr>'
         form_fields += "\n</table>\n"
-        template_vars["form_fields"] = form_fields
+        template_vars["form_fields"] = form_fields if include_data else ""
         message = utils.substitute_variables(template, template_vars)
         return message
 
@@ -117,9 +135,14 @@ class EmailFormProcessor:
         )
 
     def _prepare_msg_confirmation(
-        self, mfrom: str, mto: str, subject: str, bcc: str = ""
+        self,
+        mfrom: str,
+        mto: str,
+        subject: str,
+        bcc: str = "",
+        include_data: bool = True,
     ) -> EmailMessage:
-        body = self.prepare_message()
+        body = self.prepare_message(include_data=include_data)
         body_text = self._body_as_plain_text(body)
 
         attachments = {}
@@ -137,6 +160,23 @@ class EmailFormProcessor:
             headers={},
             attachments=attachments,
         )
+
+    def _prepare_msgs_unverified(self) -> list[EmailMessage]:
+        """Prepare the confirmations for the addresses that were not verified.
+
+        They only have the texts set in the block, without any submitted value.
+        """
+        messages = []
+        mfrom = utils.sender_from_block(self.block, {})
+        subject = self.get_subject(include_data=False)
+        for mto in utils.split_addresses(self.addresses.unverified_recipients):
+            if not utils.unverified_messages.hit(mto.lower()):
+                logger.warning("Too many confirmations for an address, skipping it.")
+                continue
+            messages.append(
+                self._prepare_msg_confirmation(mfrom, mto, subject, include_data=False)
+            )
+        return messages
 
     def __call__(self) -> None:
         queued: list[EmailMessage] = []
@@ -162,6 +202,9 @@ class EmailFormProcessor:
         if send_confirmation and (mto := addresses.confirmation_recipients.strip()):
             msg = self._prepare_msg_confirmation(mfrom, mto, subject)
             queued.append(msg)
+
+        if send_confirmation and addresses.unverified_recipients:
+            queued.extend(self._prepare_msgs_unverified())
 
         charset = api.portal.get_registry_record("plone.email_charset", default="utf-8")
         for msg in queued:

@@ -17,6 +17,16 @@ globals().update(
 )
 
 
+@pytest.fixture(autouse=True)
+def reset_throttles():
+    """Forget the messages and attempts of the previous test."""
+    from plone.formblock.utils.email import unverified_messages
+    from plone.formblock.utils.otp import failed_attempts
+
+    unverified_messages.clear()
+    failed_attempts.clear()
+
+
 @pytest.fixture(scope="session")
 def resources_path() -> Path:
     tests_folder = Path(__file__).parent

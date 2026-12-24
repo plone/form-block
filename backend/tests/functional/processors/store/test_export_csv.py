@@ -47,10 +47,46 @@ def answers() -> list[dict]:
     ]
 
 
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        (
+            '=HYPERLINK("http://example.net","x")',
+            '\'=HYPERLINK("http://example.net","x")',
+        ),
+        ("+1+1", "'+1+1"),
+        ("-1+1", "'-1+1"),
+        ("@SUM(1)", "'@SUM(1)"),
+        (" =1+1", "' =1+1"),
+        ("\t=1+1", "'\t=1+1"),
+        ("a@example.net", "a@example.net"),
+        ("+5561999999999", "+5561999999999"),
+        ("-1.5", "-1.5"),
+        ("", ""),
+        (None, None),
+        (-5, -5),
+    ],
+)
+def test_as_text(value, expected):
+    from plone.formblock.restapi.services.form_data.csv import as_text
+
+    assert as_text(value) == expected
+
+
 class TestDataStore:
     @pytest.fixture(autouse=True)
     def _set_up(self, portal):
         self.url = "/document"
+
+    def test_export_csv_formula(self, submit_form, export_csv):
+        submit_form(
+            path=self.url,
+            data={"data": {"message": "=1+1", "name": "John"}, "block_id": "form-id"},
+            commit=True,
+        )
+        response = export_csv(self.url)
+        data = [*csv.reader(StringIO(response.text), delimiter=",")]
+        assert data[1][:-1] == ["'=1+1", "John"]
 
     def test_export_csv(self, submit_form, export_csv, answers):
         for answer in answers:

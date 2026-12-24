@@ -7,6 +7,10 @@ import {
   schemaFormBlockSchema,
   type SchemaFormIntl,
 } from '@plone/volto-form-block/components/Blocks/SchemaForm/schema';
+import {
+  unwrapVariable,
+  wrapVariable,
+} from '@plone/volto-form-block/helpers/variables';
 
 export interface SchemaFormBlockData {
   '@type'?: string;
@@ -30,13 +34,6 @@ interface SchemaFormBlockDataProps {
   [key: string]: any;
 }
 
-/**
- * Wrap a `confirmation_recipients` value in the `${...}` template marker the
- * backend expects; pass other values through untouched.
- */
-const wrapRecipients = (value?: string): string | undefined =>
-  value ? '${' + value + '}' : value;
-
 const SchemaFormBlockDataForm: React.FC<SchemaFormBlockDataProps> = (props) => {
   const { data, block, onChangeBlock, navRoot, contentType } = props;
   const intl = useIntl();
@@ -59,23 +56,20 @@ const SchemaFormBlockDataForm: React.FC<SchemaFormBlockDataProps> = (props) => {
       onChangeField={(id: string, value: any) => {
         onChangeBlock(block, {
           ...data,
-          [id]:
-            id === 'confirmation_recipients' ? wrapRecipients(value) : value,
+          [id]: id === 'confirmation_recipients' ? wrapVariable(value) : value,
         });
       }}
       onChangeBlock={(nextBlock: string, nextData: SchemaFormBlockData) => {
         onChangeBlock(nextBlock, {
           ...nextData,
-          confirmation_recipients: wrapRecipients(
+          confirmation_recipients: wrapVariable(
             nextData.confirmation_recipients,
           ),
         });
       }}
       formData={{
         ...data,
-        confirmation_recipients: data.confirmation_recipients
-          ? data.confirmation_recipients.replace(/[${}]/g, '')
-          : data.confirmation_recipients,
+        confirmation_recipients: unwrapVariable(data.confirmation_recipients),
       }}
       block={block}
       navRoot={navRoot}

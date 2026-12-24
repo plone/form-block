@@ -1,5 +1,6 @@
 import React from 'react';
 import { Message } from 'semantic-ui-react';
+import { substituteVariables } from '@plone/volto-form-block/helpers/variables';
 
 interface ThankYouProps {
   data: Record<string, any>;
@@ -9,14 +10,8 @@ interface ThankYouProps {
 const ThankYou: React.FC<ThankYouProps> = (props) => {
   const { data, formfields, submittedData } = props;
 
-  let thankyou = data.thankyou || '';
-
-  // Add formfields
-  thankyou = thankyou.replace('${formfields}', formfields); // eslint-disable-line no-template-curly-in-string
-
-  // Add seperate fields
-  Object.keys(submittedData).forEach((field) => {
-    thankyou = thankyou.replace('${' + field + '}', submittedData[field]);
+  const thankyou = substituteVariables(data.thankyou, submittedData, {
+    formfields,
   });
 
   return (

@@ -100,12 +100,18 @@ SchemaFormBlock = TypedDict(
 
 @dataclasses.dataclass
 class AddressesFromBlock:
-    """Addresses extracted from a form block, with variable substitution."""
+    """Addresses extracted from a form block, with variable substitution.
+
+    ``confirmation_recipients`` and ``bcc`` hold the addresses set in the block, and
+    the submitted addresses that were verified. Submitted addresses that were not
+    verified are in ``unverified_recipients``: do not send submitted data to them.
+    """
 
     sender: str
     admin_recipients: str
     confirmation_recipients: str
     bcc: str
+    unverified_recipients: str = ""
 
 
 @dataclasses.dataclass

@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from email import policy
 from email.message import EmailMessage
 from email.utils import formataddr
@@ -6,14 +7,25 @@ from plone.formblock import _
 from plone.formblock.interfaces import AddressesFromBlock
 from plone.formblock.interfaces import DEFAULT_TEMPLATE
 from plone.formblock.interfaces import SchemaFormBlock
+from plone.formblock.utils.throttle import Throttle
 from zope.publisher.http import HTTPRequest
 
 import codecs
+import html
+import logging
 import os
 import re
 
 
+logger = logging.getLogger(__name__)
+
 CTE = os.environ.get("MAIL_CONTENT_TRANSFER_ENCODING", None)
+
+VARIABLE_PATTERN = re.compile(r"\$\{([^}]+)\}")
+ADDRESS_PATTERN = re.compile(r"[^\s@<>()\[\]\",;:\\]+@[^\s@<>()\[\]\",;:\\]+")
+
+# Messages sent to an address that was not verified, for all forms.
+unverified_messages = Throttle(limit=5, period=60 * 60)
 
 
 def is_mailhost_configured() -> bool:
@@ -53,12 +65,42 @@ def substitute_variables(
         name = match.group(1)
         return context.get(name, "")
 
-    pattern = r"\$\{([^}]+)\}"
-    return re.sub(pattern, replace, value)
+    return VARIABLE_PATTERN.sub(replace, value)
+
+
+def escape_values(form_data: dict) -> dict[str, str]:
+    """Return the submitted values as text that is safe to insert in HTML."""
+    return {key: html.escape(str(value)) for key, value in form_data.items()}
+
+
+def single_line(value: str) -> str:
+    """Collapse all whitespace, including line breaks, into single spaces."""
+    return " ".join(value.split())
+
+
+def is_single_address(value: str) -> bool:
+    """Check if the value is exactly one email address, without a display name."""
+    return bool(ADDRESS_PATTERN.fullmatch(value))
+
+
+def split_addresses(value: str) -> list[str]:
+    """Split a list of addresses separated by semicolons or commas."""
+    return [part.strip() for part in re.split(r"[;,]", value) if part.strip()]
+
+
+def uses_submitted_addresses(block: SchemaFormBlock) -> bool:
+    """Check if the form sends email to an address entered by the visitor."""
+    settings = []
+    if block.get("send_confirmation"):
+        settings.append(block.get("confirmation_recipients") or "")
+    if block.get("send"):
+        settings.append(block.get("bcc") or "")
+    return any(VARIABLE_PATTERN.search(value) for value in settings)
 
 
 def format_property(factory: str, value: str | bool | list | None) -> str:
-    response = str(value)
+    """Format a submitted value as HTML."""
+    response = html.escape(str(value))
     if factory == "label_boolean_field" or factory == "termsAccepted":
         response = (
             api.portal.translate(_("Yes"))
@@ -66,37 +108,86 @@ def format_property(factory: str, value: str | bool | list | None) -> str:
             else api.portal.translate(_("No"))
         )
     elif factory == "checkbox_group" and isinstance(value, list):
-        response = "<br/>".join(value)
+        response = "<br/>".join(html.escape(str(item)) for item in value)
     elif factory in ("label_date_field", "label_datetime_field"):
         util = api.portal.get_tool("translation_service")
-        response = util.toLocalizedTime(
+        localized = util.toLocalizedTime(
             value, long_format=factory == "label_datetime_field"
         )
+        response = html.escape(str(localized or ""))
     return response
 
 
-def addresses_from_block(block: SchemaFormBlock, form_data: dict) -> AddressesFromBlock:
-    """Extract addresses from a form block, substituting variables if necessary."""
+def sender_from_block(block: SchemaFormBlock, form_data: dict) -> str:
+    """Return the sender set in the block, substituting variables if necessary.
+
+    The address of the site is used if a submitted value is not an email address.
+    """
     default_addr: str = api.portal.get_registry_record("plone.email_from_address")
     default_name: str = api.portal.get_registry_record("plone.email_from_name")
-    admin_recipients: str = block.get("recipients", default_addr)
-    _sender = (
-        substitute_variables(block.get("sender", ""), context=form_data) or default_addr
+    values = {key: str(value) for key, value in form_data.items()}
+    raw_sender = block.get("sender") or ""
+    sender = substitute_variables(raw_sender, context=values).strip()
+    if VARIABLE_PATTERN.search(raw_sender) and not is_single_address(sender):
+        sender = ""
+    sender_name = single_line(
+        substitute_variables(block.get("sender_name") or "", context=values)
     )
-    _sender_name = (
-        substitute_variables(block.get("sender_name", ""), context=form_data)
-        or default_name
+    return formataddr((sender_name or default_name, sender or default_addr))
+
+
+def _resolve_recipients(
+    value: str, form_data: dict, is_verified: Callable[[str], bool]
+) -> tuple[list[str], list[str]]:
+    """Resolve a list of recipients set in the block.
+
+    :param value: The recipients, which can contain variables.
+    :param form_data: The submitted data.
+    :param is_verified: Tells if the visitor proved to own an address.
+    :returns: The trusted addresses, and the submitted ones that were not verified.
+    """
+    trusted: list[str] = []
+    unverified: list[str] = []
+    values = {key: str(value) for key, value in form_data.items()}
+    for part in split_addresses(value):
+        if not VARIABLE_PATTERN.search(part):
+            trusted.append(part)
+            continue
+        address = substitute_variables(part, context=values).strip()
+        if not address:
+            continue
+        if not is_single_address(address):
+            logger.warning("Ignored a submitted value that is not an email address.")
+            continue
+        (trusted if is_verified(address) else unverified).append(address)
+    return trusted, unverified
+
+
+def addresses_from_block(
+    block: SchemaFormBlock,
+    form_data: dict,
+    is_verified: Callable[[str], bool] = lambda address: False,
+) -> AddressesFromBlock:
+    """Extract addresses from a form block, substituting variables if necessary.
+
+    :param block: The form block.
+    :param form_data: The submitted data.
+    :param is_verified: Tells if the visitor proved to own an address.
+    :returns: The addresses to use in the messages.
+    """
+    default_addr: str = api.portal.get_registry_record("plone.email_from_address")
+    bcc, _unverified_bcc = _resolve_recipients(
+        block.get("bcc") or "", form_data, is_verified
     )
-    sender: str = formataddr((_sender_name, _sender))
-    bcc: str = substitute_variables(block.get("bcc", ""), context=form_data) or ""
-    rcpts: str = substitute_variables(
-        block.get("confirmation_recipients", ""), context=form_data
+    recipients, unverified = _resolve_recipients(
+        block.get("confirmation_recipients") or "", form_data, is_verified
     )
     return AddressesFromBlock(
-        sender=sender,
-        admin_recipients=admin_recipients,
-        confirmation_recipients=rcpts,
-        bcc=bcc,
+        sender=sender_from_block(block, form_data),
+        admin_recipients=block.get("recipients", default_addr),
+        confirmation_recipients=";".join(recipients),
+        bcc=";".join(bcc),
+        unverified_recipients=";".join(unverified),
     )
 
 

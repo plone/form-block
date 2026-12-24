@@ -15,11 +15,11 @@ Shows a form that visitors fill in. When the form is submitted, the answers can 
 - `captcha`: id of the captcha provider, such as `honeypot`. `captcha_props` is an object with the settings of the provider, such as `{ "provider": "..." }`. The submission is only checked against the provider when `captcha` is set.
 - `store`: `true` to keep the answers in the site. `data_wipe`: number of days after which the stored answers are deleted. Use `-1` to keep them indefinitely.
 - `send`: `true` to email the answers to the administrators. The addresses are in `recipients`, a semicolon-separated list. `bcc` is an optional list of blind copy addresses. `admin_info` and `httpHeaders` add text to that email. `httpHeaders` is a list of request header names, one per line, whose values are added to the email.
-- `send_confirmation`: `true` to email a confirmation to the visitor. `confirmation_recipients` is the field of the form that holds the visitor's address, written as `${field_id}`. `fixed_attachment` is a file attached to every confirmation, and `mail_template` is the name of the mail template to use.
+- `send_confirmation`: `true` to email a confirmation to the visitor. `confirmation_recipients` is the field of the form that holds the visitor's address, written as `${field_id}`. `fixed_attachment` is a file attached to every confirmation, and `mail_template` is the name of the mail template to use. The confirmation includes the answers only when the visitor verified the address with a code. Otherwise, it only has the texts set in the block.
 - `sender`, `sender_name`, `subject`: the sender of the emails and the subject of the email. They are used when `send` or `send_confirmation` is `true`.
 - `mail_header`, `mail_footer`: rich text at the beginning and at the end of the email, stored as an object with the HTML in `data`, such as `{ "data": "<p>Hello</p>" }`.
 
-Values of `sender`, `sender_name`, `bcc` and `confirmation_recipients` can contain `${field_id}`, which is replaced with the answer to that field.
+Values of `sender`, `sender_name`, `bcc` and `confirmation_recipients` can contain `${field_id}`, which is replaced with the answer to that field. The answer must be a single email address, except for `sender_name`. In `bcc`, it is only used when the visitor verified the address with a code.
 
 ### Fields
 
@@ -31,7 +31,7 @@ Values of `sender`, `sender_name`, `bcc` and `confirmation_recipients` can conta
 
 ### Submit
 
-The visitor's browser sends a `POST` to `<content>/@schemaform-data` with the body `{ "block_id", "data" }`, and `captcha` when the form uses one. The backend finds the block by `block_id` in the content item, and keeps only the answers whose field id is in `schema.properties`. It then checks the answers against `schema` with JSON Schema (Draft 2020-12), so `required`, types and lengths are enforced. Invalid answers are rejected with a `400` response that lists each error and its field. The response contains the answers, without file attachments.
+The visitor's browser sends a `POST` to `<content>/@schemaform-data` with the body `{ "block_id", "data" }`, and `captcha` when the form uses one. To verify an email address, a client asks for a code with a `POST` to `<content>/@validate-email-address` with `{ "email", "uid" }`, where `uid` is the block id, and sends the code the visitor received as `otp` in the submission. The backend finds the block by `block_id` in the content item, and keeps only the answers whose field id is in `schema.properties`. It then checks the answers against `schema` with JSON Schema (Draft 2020-12), so `required`, types and lengths are enforced. Invalid answers are rejected with a `400` response that lists each error and its field. The response contains the answers, without file attachments.
 
 ### Example
 

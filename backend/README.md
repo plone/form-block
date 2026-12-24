@@ -6,11 +6,26 @@ A Plone add-on supporting the creation of forms inside blocks.
 
 ### Send submissions by email
 
-When the **Send** action is enabled on a form block, each submission is emailed to the configured recipients. The subject, sender and recipients are configured on the block, and the submitted values are rendered into the message body.
+When the **Send** action is enabled on a form block, each submission is emailed to the configured recipients. The subject, sender and recipients are configured on the block, and the submitted values are rendered into the message body as text.
+
+### Send a confirmation to the visitor
+
+When **Send confirmation email** is enabled, a message is sent to the address the visitor entered in the form. The message includes the submitted values only if the visitor verified the address. Otherwise, it only has the texts set in the block, and the variables in them are removed.
+
+To verify an address, a client:
+
+1. Asks for a code with a `POST` to `<content>/@validate-email-address`, with the body `{"email": "<address>", "uid": "<block id>"}`.
+2. Sends the code the visitor received as `otp` in the `POST` to `<content>/@schemaform-data`, next to `block_id` and `data`.
+
+A code is valid for at least 5 minutes. A submitted address in the **Blind copy** setting is also used only if it was verified.
+
+Each address gets at most 5 codes and unverified confirmations per hour. This limit applies to each Zope process. To limit the requests of a client, configure your reverse proxy.
 
 ### Store submissions
 
 When the **Store data** action is enabled, each submission is stored on the content object. Stored submissions can be reviewed, exported to CSV and cleared directly from the form block editor in Volto.
+
+In the CSV file, a `'` is added before a text that a spreadsheet would read as a formula. Signed numbers are not changed.
 
 ### Captcha support
 

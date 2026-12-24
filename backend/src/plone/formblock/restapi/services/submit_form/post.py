@@ -6,6 +6,7 @@ from plone.formblock.interfaces import IFormSubmissionProcessor
 from plone.formblock.restapi.services.base import BaseService
 from plone.formblock.utils import fix_block_schema
 from plone.formblock.utils import get_blocks
+from plone.formblock.utils import validate_email_token
 from plone.formblock.utils.email import addresses_from_block
 from plone.protect.interfaces import IDisableCSRFProtection
 from plone.restapi.deserializer import json_body
@@ -181,7 +182,15 @@ class SubmitPost(BaseService):
             schema = self.block.get("schema", {})
 
         self.form_data = self.cleanup_data(schema, body.get("data", {}))
-        addresses = addresses_from_block(self.block, self.form_data)
+        otp = body.get("otp")
+        addresses = addresses_from_block(
+            self.block,
+            self.form_data,
+            is_verified=lambda address: (
+                isinstance(otp, str)
+                and validate_email_token(self.block_id, address, otp)
+            ),
+        )
         self.submission_context = FormSubmissionContext(
             context=self.context,
             request=self.request,

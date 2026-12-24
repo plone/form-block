@@ -1,11 +1,14 @@
 from email import policy
 from email.message import EmailMessage
-from email.utils import parseaddr
 from plone import api
 from plone.formblock import _
 from plone.formblock.restapi.services.base import BaseService
 from plone.formblock.utils import generate_email_token
+from plone.formblock.utils import get_blocks
 from plone.formblock.utils import validate_email_token
+from plone.formblock.utils.email import is_single_address
+from plone.formblock.utils.email import unverified_messages
+from plone.formblock.utils.email import uses_submitted_addresses
 from plone.restapi.deserializer import json_body
 from zExceptions import BadRequest
 
@@ -19,8 +22,18 @@ logger = logging.getLogger(__name__)
 
 
 class ValidateEmailMessage(BaseService):
-    def reply(self) -> None:
+    def reply(self) -> dict | None:
         data = self.validate()
+
+        if not unverified_messages.hit(data["email"].lower()):
+            self.request.response.setStatus(429)
+            message = _("Too many messages were sent to this address. Try again later.")
+            return {
+                "error": {
+                    "type": "TooManyRequests",
+                    "message": api.portal.translate(message),
+                }
+            }
 
         self.send_token(generate_email_token(data["uid"], data["email"]), data["email"])
 
@@ -64,11 +77,15 @@ class ValidateEmailMessage(BaseService):
         if "email" not in data:
             raise BadRequest(_("The email field is missing"))
 
-        if "@" not in parseaddr(data["email"])[1]:
+        if not isinstance(data["email"], str) or not is_single_address(data["email"]):
             raise BadRequest(_("The provided email address is not valid"))
 
         if "uid" not in data:
             raise BadRequest(_("The uid field is missing"))
+
+        block = get_blocks(self.context).get(str(data["uid"]), {})
+        if block.get("@type") != "schemaForm" or not uses_submitted_addresses(block):
+            raise BadRequest(_("The form does not send messages to this address"))
 
         return data
 
@@ -91,6 +108,7 @@ class ValidateEmailToken(BaseService):
         if "uid" not in data:
             raise BadRequest(_("The uid field is missing"))
 
-        if not validate_email_token(data["uid"], data["email"], data["otp"]):
+        uid, email, otp = (str(data[key]) for key in ("uid", "email", "otp"))
+        if not validate_email_token(uid, email, otp):
             raise BadRequest(_("OTP is wrong"))
         return data

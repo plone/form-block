@@ -340,6 +340,18 @@ class TestApiSettings:
 
         assert format_property("checkbox_group", ["a", "b", "c"]) == "a<br/>b<br/>c"
 
+    @pytest.mark.parametrize(
+        "factory,value,expected",
+        [
+            ("text", "<b>x</b>", "&lt;b&gt;x&lt;/b&gt;"),
+            ("checkbox_group", ["<b>", "c"], "&lt;b&gt;<br/>c"),
+        ],
+    )
+    def test_format_property_escapes_values(self, factory, value, expected):
+        from plone.formblock.utils.email import format_property
+
+        assert format_property(factory, value) == expected
+
     def test_format_property_checkbox_group_non_list_is_stringified(self):
         from plone.formblock.utils.email import format_property
 
@@ -392,10 +404,30 @@ class TestApiSettings:
 
         block = {"sender": "${email}", "confirmation_recipients": "${email}"}
         form_data = {"email": "user@x.com"}
-        addresses = addresses_from_block(block, form_data)
+        addresses = addresses_from_block(block, form_data, lambda address: True)
         # sender_name falls back to the site default; the address is substituted.
         assert addresses.sender == "Plone test site <user@x.com>"
         assert addresses.confirmation_recipients == "user@x.com"
+        assert addresses.unverified_recipients == ""
+
+    def test_addresses_from_block_unverified(self):
+        from plone.formblock.utils.email import addresses_from_block
+
+        block = {
+            "bcc": "b@x.com, ${email}",
+            "confirmation_recipients": "c@x.com;${email}",
+        }
+        addresses = addresses_from_block(block, {"email": "user@x.com"})
+        assert addresses.bcc == "b@x.com"
+        assert addresses.confirmation_recipients == "c@x.com"
+        assert addresses.unverified_recipients == "user@x.com"
+
+    @pytest.mark.parametrize("email", ["a@x.com, b@x.com", "a@x.com\nBcc: b@x.com"])
+    def test_addresses_from_block_invalid_sender(self, email):
+        from plone.formblock.utils.email import addresses_from_block
+
+        addresses = addresses_from_block({"sender": "${email}"}, {"email": email})
+        assert addresses.sender == "Plone test site <site_addr@plone.com>"
 
     def test_addresses_from_block_empty_recipients_not_defaulted(self):
         from plone.formblock.utils.email import addresses_from_block
