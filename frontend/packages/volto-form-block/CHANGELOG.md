@@ -1,3 +1,9 @@
+## 1.0.0-alpha.5 (2026-12-23)
+
+### Bugfix
+
+- Improved the display of submitted values in the thank you message. @ericof 
+
 ## 1.0.0-alpha.4 (2026-11-12)
 
 ### Feature

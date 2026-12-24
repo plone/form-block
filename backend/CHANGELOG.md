@@ -9,6 +9,20 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0a5 (2026-12-23)
+
+
+### Breaking changes:
+
+- Confirmation emails include the submitted values only if the visitor verified the address. @ericof 
+
+
+### Bug fixes:
+
+- Fixed the codes that verify an email address, and accept a code as ``otp`` when a form is submitted. @ericof 
+- Improved the handling of submitted values in emails and in the CSV export. @ericof 
+- Support current versions of ``pyotp`` for the codes that verify an email address. @ericof 
+
 ## 1.0.0a4 (2026-11-12)
 
 
