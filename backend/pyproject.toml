@@ -1,23 +1,20 @@
 [project]
-name = "plone.formblock"
+name = "demo"
 dynamic = ["version"]
-description = "Plone support for JSON schema based block forms."
+description = "Demo project of plone.formblock: a Plone site with one site for Volto and one for Plone Aurora."
 readme = "README.md"
 license = "GPL-2.0-only"
 requires-python = ">=3.11"
 authors = [
-    { name = "Plone Community", email = "releasemanager@plone.org" },
-    { name = "RedTurtle Technology", email = "sviluppo@redturtle.it" },
+    { name = "Plone Community" },
 ]
 keywords = [
     "CMS",
     "Plone",
     "Python",
-    "Volto",
-    "forms",
 ]
 classifiers = [
-    "Development Status :: 5 - Production/Stable",
+    "Development Status :: 3 - Alpha",
     "Environment :: Web Environment",
     "Framework :: Plone",
     "Framework :: Plone :: 6.1",
@@ -31,46 +28,53 @@ classifiers = [
 ]
 dependencies = [
     "Products.CMFPlone",
+    "Products.PrintingMailHost",
+    "plone.formblock[hcaptcha,honeypot,norobots,recaptcha]",
     "plone.api",
     "plone.restapi",
     "plone.volto",
-    "souper.plone",
-    "beautifulsoup4",
-    "jsonschema",
-    "pyotp",
 ]
 
 [project.optional-dependencies]
-honeypot = [
-    "collective.honeypot",
-]
-hcaptcha = [
-    "plone.formwidget.hcaptcha",
-]
-recaptcha = [
-    "plone.formwidget.recaptcha",
-]
-norobots = [
-    "collective.z3cform.norobots",
-]
 test = [
-    "collective.honeypot",
     "collective.MockMailHost",
-    "collective.z3cform.norobots",
     "horse-with-no-namespace",
+    "plone.app.contenttypes",
+    "plone.app.robotframework",
     "plone.app.testing",
-    "plone.formwidget.hcaptcha",
-    "plone.formwidget.recaptcha",
     "plone.restapi[test]",
-    "Products.PrintingMailHost",
     "pytest",
     "pytest-cov",
-    "pytest-plone>=1.0.0",
+    "pytest-plone>=1.0.0a2",
+]
+# The documentation in ../docs builds with the virtual environment of this app
+docs = [
+    "graphviz",
+    "linkify-it-py",
+    "myst-parser",
+    "plone-sphinx-theme>=1.4.1",
+    # required by sphinxcontrib.httpexample, remove when it migrates to
+    # importlib. See https://github.com/collective/sphinxcontrib-httpexample/issues/106
+    "setuptools",
+    "sphinx-autobuild",
+    "sphinx-copybutton",
+    "sphinx-design",
+    "sphinx-examples",
+    "sphinx-notfound-page",
+    "sphinx-reredirects",
+    "sphinx-sitemap",
+    "sphinx-tippy",
+    "sphinxcontrib-httpdomain",
+    "sphinxcontrib-httpexample",
+    "sphinxcontrib-mermaid",
+    "sphinxcontrib-video",
+    "sphinxcontrib-youtube",
+    "sphinxext-opengraph",
+    "vale",
 ]
 
 [project.urls]
 Homepage = "https://github.com/plone/form-block"
-PyPI = "https://pypi.org/project/plone.formblock"
 Source = "https://github.com/plone/form-block"
 Tracker = "https://github.com/plone/form-block/issues"
 
@@ -82,7 +86,7 @@ target = "plone"
 managed = false
 
 [tool.hatch.version]
-path = "src/plone/formblock/__init__.py"
+path = "src/demo/__init__.py"
 
 [build-system]
 requires = ["hatchling"]
@@ -97,46 +101,7 @@ exclude = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/plone"]
-
-[tool.towncrier]
-directory = "news/"
-filename = "CHANGELOG.md"
-start_string = "<!-- towncrier release notes start -->\n"
-title_format = "## {version} ({project_date})"
-template = "news/.changelog_template.jinja"
-issue_format = "[#{issue}](https://github.com/plone/form-block/issues/{issue})"
-underlines = ["", "", ""]
-
-[[tool.towncrier.type]]
-directory = "breaking"
-name = "Breaking changes:"
-showcontent = true
-
-[[tool.towncrier.type]]
-directory = "feature"
-name = "New features:"
-showcontent = true
-
-[[tool.towncrier.type]]
-directory = "bugfix"
-name = "Bug fixes:"
-showcontent = true
-
-[[tool.towncrier.type]]
-directory = "internal"
-name = "Internal:"
-showcontent = true
-
-[[tool.towncrier.type]]
-directory = "documentation"
-name = "Documentation:"
-showcontent = true
-
-[[tool.towncrier.type]]
-directory = "tests"
-name = "Tests"
-showcontent = true
+packages = ["src/demo"]
 
 [tool.ruff]
 target-version = "py311"
@@ -145,6 +110,8 @@ fix = true
 lint.select = [
     # flake8-2020
     "YTT",
+    # flake8-annotations: every signature is annotated
+    "ANN",
     # flake8-bandit
     "S",
     # flake8-bugbear
@@ -173,6 +140,8 @@ lint.select = [
 lint.ignore = [
     # DoNotAssignLambda
     "E731",
+    # ``typing.Any`` is the honest type for JSON values and Zope arguments
+    "ANN401",
 ]
 
 [tool.ruff.lint.isort]
@@ -188,13 +157,13 @@ order-by-type = false
 preview = true
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["E501", "RUF001", "S101"]
+# ANN: tests annotate parameters where it helps, not every fixture and
+# test return.
+"tests/*" = ["ANN", "E501", "RUF001", "S101"]
 
 [tool.check-manifest]
 ignore = [
     ".editorconfig",
-    ".flake8",
-    "dependabot.yml",
     "mx.ini",
 ]
 
@@ -202,9 +171,14 @@ ignore = [
 testpaths = ["tests"]
 
 [tool.coverage.run]
-source_pkgs = ["plone.formblock", "tests"]
+source_pkgs = ["demo", "tests"]
 branch = true
 parallel = true
-omit = [
-  "src/plone/formblock/locales/*.py",
-]
+
+[tool.mypy]
+python_version = "3.11"
+disallow_untyped_defs = true
+ignore_missing_imports = true
+namespace_packages = true
+explicit_package_bases = true
+mypy_path = "src"

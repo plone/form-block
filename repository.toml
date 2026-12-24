@@ -1,34 +1,96 @@
+spec_version = "2"
+
 [repository]
 name = "form-block"
 changelog = "CHANGELOG.md"
 version = "version.txt"
 version_format = "semver"
-container_images_prefix = "ghcr.io/plone/form-block-"
-compose = ["docker-compose.yml"]
+container_images_prefix = "ghcr.io/plone/form-block"
+description = "A form block for Plone, in Volto and Aurora sites: editors build forms, and visitors fill them in."
+documentation_url = "https://plone.github.io/form-block/"
+keywords = ["plone", "volto", "volto-addon", "aurora", "aurora-addon", "block", "form"]
 
 [repository.towncrier]
+# The heading of the repository itself in CHANGELOG.md
 section = "Project"
 settings = "towncrier.toml"
 
-[backend.package]
-name = "plone.formblock"
+# The apps that develop the packages and build the images
+[[app]]
+name = "backend"
+type = "python-plone"
 path = "backend"
+changelog_package = "plone.formblock"
+
+[[app]]
+name = "volto"
+type = "node-volto"
+path = "volto"
+changelog_package = "@plone/volto-form-block"
+
+[[app]]
+name = "aurora"
+type = "node-aurora"
+path = "aurora"
+changelog_package = "@plone/aurora-form-block"
+
+# The packages, each in packages/, and the apps that install them
+[[package]]
+type = "python-plone"
+name = "plone.formblock"
+path = "packages/plone-formblock"
 code_path = "src/plone/formblock"
-changelog = "backend/CHANGELOG.md"
-towncrier_settings = "backend/pyproject.toml"
-base_package = "Products.CMFPlone"
-publish = true
+changelog = "packages/plone-formblock/CHANGELOG.md"
+# The heading of the package in the repository changelog
+towncrier.section = "plone.formblock"
+towncrier.settings = "packages/plone-formblock/pyproject.toml"
+apps = ["backend"]
 
-[frontend.package]
+[package.publishing]
+# Use trusted publishing for this package
+mode = "trusted"
+
+[[package]]
+type = "node-volto"
 name = "@plone/volto-form-block"
-path = "frontend/packages/volto-form-block"
+path = "packages/volto-form-block"
 code_path = "src"
-changelog = "frontend/packages/volto-form-block/CHANGELOG.md"
-towncrier_settings = "frontend/packages/volto-form-block/towncrier.toml"
-base_package = "@plone/volto"
-publish = true
+changelog = "packages/volto-form-block/CHANGELOG.md"
+# The heading of the package in the repository changelog
+towncrier.section = "@plone/volto-form-block"
+towncrier.settings = "packages/volto-form-block/towncrier.toml"
+apps = ["volto"]
 
-[cookieplone]
-template = "monorepo_addon"
-template_version = "6678734cc3713f3fab9ea510616cef59dc466514"
-generated_date = "2026-06-10 21:46:19"
+[package.publishing]
+# Use trusted publishing for this package
+mode = "trusted"
+
+[[package]]
+type = "node-aurora"
+name = "@plone/aurora-form-block"
+path = "packages/aurora-form-block"
+code_path = "."
+changelog = "packages/aurora-form-block/CHANGELOG.md"
+# The heading of the package in the repository changelog
+towncrier.section = "@plone/aurora-form-block"
+towncrier.settings = "packages/aurora-form-block/towncrier.toml"
+apps = ["aurora"]
+
+[package.publishing]
+# Use trusted publishing for this package
+mode = "trusted"
+
+[[package]]
+type = "node"
+name = "@plone/form-block"
+path = "packages/form-block"
+code_path = "src"
+changelog = "packages/form-block/CHANGELOG.md"
+# The heading of the package in the repository changelog
+towncrier.section = "@plone/form-block"
+towncrier.settings = "packages/form-block/towncrier.toml"
+apps = ["volto", "aurora"]
+
+[package.publishing]
+# Use trusted publishing for this package
+mode = "trusted"

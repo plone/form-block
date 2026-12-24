@@ -1,0 +1,85 @@
+{
+  "name": "@plone/form-block",
+  "version": "1.0.0-alpha.5",
+  "description": "The logic of Plone's form block, shared by its add-ons for Volto and Plone Aurora.",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "plone",
+    "volto",
+    "aurora",
+    "form",
+    "block"
+  ],
+  "author": "Plone Community",
+  "homepage": "https://github.com/plone/form-block#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/plone/form-block.git",
+    "directory": "packages/form-block"
+  },
+  "bugs": {
+    "url": "https://github.com/plone/form-block/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./editor": {
+      "import": {
+        "types": "./dist/editor.d.ts",
+        "default": "./dist/editor.js"
+      },
+      "require": {
+        "types": "./dist/editor.d.cts",
+        "default": "./dist/editor.cjs"
+      }
+    },
+    "./settings": {
+      "import": {
+        "types": "./dist/settings.d.ts",
+        "default": "./dist/settings.js"
+      },
+      "require": {
+        "types": "./dist/settings.d.cts",
+        "default": "./dist/settings.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@internationalized/date": "^3.5.0"
+  },
+  "devDependencies": {
+    "jsdom": "^22.1.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.1.2"
+  }
+}

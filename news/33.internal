@@ -1,0 +1,1 @@
+Moved the packages to `packages/`, and the apps that develop them to `backend/`, `volto/` and `aurora/`, the structure of repoplone 2.x. @ericof
