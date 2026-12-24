@@ -51,6 +51,10 @@ const BOOKS = [
     existsSync(join(ROOT, book.path, 'index.json')) &&
     (!options.book || options.book === book.name),
 );
+const NO_MOTION = `*, *::before, *::after {
+  animation: none !important;
+  transition: none !important;
+}`;
 // How long a story may take to render and play.
 const STORY_TIMEOUT = 20_000;
 
@@ -214,6 +218,9 @@ for (const book of BOOKS) {
     if (state.shown === 'sb-show-main' && !state.empty) {
       const a11y = await page.evaluate(readA11yParameter);
       if (!a11y.skip) {
+        // A control that fades from disabled to enabled has a lower contrast on
+        // the way: measure every story in its final state.
+        await page.addStyleTag({ content: NO_MOTION });
         await page.addScriptTag({ content: AXE });
         // A Storybook with the Accessibility add-on runs axe itself after the
         // story renders, with the same global: wait for that run to end.
