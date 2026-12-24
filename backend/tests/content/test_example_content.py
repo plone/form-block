@@ -1,5 +1,7 @@
 """The example content of the two demo sites."""
 
+from importlib.metadata import version
+from packaging.version import Version
 from plone import api
 from plone.exportimport.importers.base import BaseImporter
 from plone.formblock.utils import get_blocks
@@ -41,7 +43,15 @@ def get_forms(content: Any) -> list[dict]:
     ]
 
 
-@pytest.mark.parametrize("profile", ["volto", "aurora"])
+needs_plone_62 = pytest.mark.skipif(
+    Version(version("Products.CMFPlone")) < Version("6.2"),
+    reason="Plone Aurora needs Plone 6.2",
+)
+
+
+@pytest.mark.parametrize(
+    "profile", ["volto", pytest.param("aurora", marks=needs_plone_62)]
+)
 class TestExampleContent:
     @pytest.fixture(autouse=True)
     def _setup(self, portal: Any, profile: str, monkeypatch) -> None:
