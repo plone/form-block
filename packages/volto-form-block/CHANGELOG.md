@@ -1,3 +1,41 @@
+## 1.0.0-beta.1 (2026-12-28)
+
+
+### Breaking
+
+- Moved the logic of the form to the new package `@plone/form-block`. The modules `helpers/date`, `helpers/datatable`, `helpers/storage` and `helpers/variables` are gone: import from `@plone/form-block` or `@plone/form-block/editor`. The function `stripRequiredProperty` is gone too. @ericof [#35](https://github.com/plone/form-block/issues/35)
+
+
+### Feature
+
+- Load the edit component of the form block, with the form builder and the stored answers, only when someone edits a page. @ericof 
+
+
+### Bugfix
+
+- Fixed the form view overwriting the saved drafts of all other form blocks after a successful submit: the draft and the error map each stay under their own `localStorage` key. [#31](https://github.com/plone/form-block/issues/31)
+- Keep a wide table of stored answers inside the block, instead of under the sidebar. @ericof 
+- Keep the choices of an unfinished form in a group of checkboxes that has a default value. @ericof 
+- Registered the widget of the invisible hCaptcha. @ericof 
+- Send the honeypot field with the answers, so the backend can refuse the ones of bots. @ericof 
+- Submit times with two digits for the hour, such as `09:30`. @ericof 
+
+
+### Internal
+
+- Publish the package with trusted publishing. @ericof [#34](https://github.com/plone/form-block/issues/34)
+- Develop and test with Volto 19.9.0. @ericof 
+
+
+### Documentation
+
+- Rewrote the README, and moved the details to the documentation of the project. @ericof [#33](https://github.com/plone/form-block/issues/33)
+
+
+### Tests
+
+- Added acceptance tests with Playwright, which replace the ones with Cypress. @ericof [#33](https://github.com/plone/form-block/issues/33)
+
 ## 1.0.0-alpha.5 (2026-12-23)
 
 ### Bugfix

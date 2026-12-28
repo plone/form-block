@@ -9,6 +9,34 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0b1 (2026-12-28)
+
+
+### Breaking
+
+- Removed the `plone.formblock:initial` profile. The example content is now in the demo project of the repository, with a profile for Volto and one for Plone Aurora. @ericof [#33](https://github.com/plone/form-block/issues/33)
+
+
+### Feature
+
+- Support the forms that Plone Aurora stores, in the Plate document of a page. @ericof [#35](https://github.com/plone/form-block/issues/35)
+
+
+### Bugfix
+
+- The CSV export has only the answers of the form it was asked for, when a page has more than one. @ericof 
+
+
+### Internal
+
+- Publish the package with trusted publishing. @ericof [#34](https://github.com/plone/form-block/issues/34)
+- Develop and test with Plone 6.2.4. @ericof 
+
+
+### Documentation
+
+- Rewrote the README, and moved the details to the documentation of the project. @ericof [#33](https://github.com/plone/form-block/issues/33)
+
 ## 1.0.0a5 (2026-12-23)
 
 

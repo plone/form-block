@@ -1,6 +1,6 @@
 {
   "name": "@plone/aurora-form-block",
-  "version": "1.0.0-alpha.5",
+  "version": "1.0.0-beta.1",
   "description": "A form block for Plone Aurora: editors build forms on the page, and visitors fill them in.",
   "license": "MIT",
   "type": "module",

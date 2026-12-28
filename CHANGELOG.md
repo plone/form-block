@@ -7,6 +7,116 @@
 -->
 
 <!-- towncrier release notes start -->
+## 1.0.0b1 (2026-12-28)
+
+### plone.formblock
+
+
+#### Breaking
+
+- Removed the `plone.formblock:initial` profile. The example content is now in the demo project of the repository, with a profile for Volto and one for Plone Aurora. @ericof [#33](https://github.com/plone/form-block/issues/33)
+
+
+#### Feature
+
+- Support the forms that Plone Aurora stores, in the Plate document of a page. @ericof [#35](https://github.com/plone/form-block/issues/35)
+
+
+#### Bugfix
+
+- The CSV export has only the answers of the form it was asked for, when a page has more than one. @ericof 
+
+
+#### Internal
+
+- Publish the package with trusted publishing. @ericof [#34](https://github.com/plone/form-block/issues/34)
+- Develop and test with Plone 6.2.4. @ericof 
+
+
+#### Documentation
+
+- Rewrote the README, and moved the details to the documentation of the project. @ericof [#33](https://github.com/plone/form-block/issues/33)
+
+### @plone/volto-form-block
+
+
+#### Breaking
+
+- Moved the logic of the form to the new package `@plone/form-block`. The modules `helpers/date`, `helpers/datatable`, `helpers/storage` and `helpers/variables` are gone: import from `@plone/form-block` or `@plone/form-block/editor`. The function `stripRequiredProperty` is gone too. @ericof [#35](https://github.com/plone/form-block/issues/35)
+
+
+#### Feature
+
+- Load the edit component of the form block, with the form builder and the stored answers, only when someone edits a page. @ericof 
+
+
+#### Bugfix
+
+- Fixed the form view overwriting the saved drafts of all other form blocks after a successful submit: the draft and the error map each stay under their own `localStorage` key. [#31](https://github.com/plone/form-block/issues/31)
+- Keep a wide table of stored answers inside the block, instead of under the sidebar. @ericof 
+- Keep the choices of an unfinished form in a group of checkboxes that has a default value. @ericof 
+- Registered the widget of the invisible hCaptcha. @ericof 
+- Send the honeypot field with the answers, so the backend can refuse the ones of bots. @ericof 
+- Submit times with two digits for the hour, such as `09:30`. @ericof 
+
+
+#### Internal
+
+- Publish the package with trusted publishing. @ericof [#34](https://github.com/plone/form-block/issues/34)
+- Develop and test with Volto 19.9.0. @ericof 
+
+
+#### Documentation
+
+- Rewrote the README, and moved the details to the documentation of the project. @ericof [#33](https://github.com/plone/form-block/issues/33)
+
+
+#### Tests
+
+- Added acceptance tests with Playwright, which replace the ones with Cypress. @ericof [#33](https://github.com/plone/form-block/issues/33)
+
+### @plone/aurora-form-block
+
+
+#### Feature
+
+- Added the form block to Plone Aurora: a form builder on the page, the settings in the sidebar, the published form, the stored answers, and the captcha providers of `plone.formblock`. @ericof [#35](https://github.com/plone/form-block/issues/35)
+
+
+#### Internal
+
+- Develop and test with Plone Aurora 1.0.0-alpha.39. @ericof
+
+### @plone/form-block
+
+
+#### Feature
+
+- Added the package, with the logic that the Volto and Plone Aurora add-ons share. The code for editors has its own entries, `@plone/form-block/editor` and `@plone/form-block/settings`, so visitors do not download it. @ericof [#35](https://github.com/plone/form-block/issues/35)
+
+### Project
+
+
+#### Breaking
+
+- The images of the frontend are now `form-block-volto` and `form-block-aurora`, instead of `form-block-frontend`. @ericof [#33](https://github.com/plone/form-block/issues/33)
+
+
+#### Feature
+
+- The local Docker stack runs Volto, Plone Aurora, or both, with Traefik 3. Set the hostname and the release with `STACK_BASE_HOSTNAME` and `STACK_VERSION`. @ericof 
+
+
+#### Internal
+
+- Moved the packages to `packages/`, and the apps that develop them to `backend/`, `volto/` and `aurora/`, the structure of repoplone 2.x. @ericof [#33](https://github.com/plone/form-block/issues/33)
+- Release the packages with trusted publishing, on PyPI and npm. @ericof [#34](https://github.com/plone/form-block/issues/34)
+- Named the sections of the changelog after the packages. @ericof 
+
+
+#### Documentation
+
+- Added the documentation of the project, with tutorials, how-to guides, reference and concepts, published with the Storybook at https://plone.github.io/form-block/. @ericof [#33](https://github.com/plone/form-block/issues/33)
 ## 1.0.0a5 (2026-12-23)
 
 ### plone.formblock

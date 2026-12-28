@@ -1,6 +1,6 @@
 {
   "name": "@plone/volto-form-block",
-  "version": "1.0.0-alpha.5",
+  "version": "1.0.0-beta.1",
   "description": "A form block for Volto: editors build forms, and visitors fill them in.",
   "main": "src/index.ts",
   "license": "MIT",
