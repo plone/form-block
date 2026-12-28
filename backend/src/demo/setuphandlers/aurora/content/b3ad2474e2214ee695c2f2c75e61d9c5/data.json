@@ -1,0 +1,185 @@
+{
+  "@id": "/captchas/captcha-recaptcha",
+  "@type": "Document",
+  "UID": "b3ad2474e2214ee695c2f2c75e61d9c5",
+  "allow_discussion": null,
+  "blocks": {
+    "main": {
+      "@type": "plate",
+      "value": [
+        {
+          "children": [
+            {
+              "text": "reCaptcha"
+            }
+          ],
+          "type": "title"
+        },
+        {
+          "children": [
+            {
+              "text": "The keys are in the reCaptcha control panel. To submit this form, set reCAPTCHA v3 keys of your own."
+            }
+          ],
+          "id": "198ef51d-d",
+          "type": "p"
+        },
+        {
+          "@type": "schemaForm",
+          "cancel_label": "Cancel",
+          "captcha": "recaptcha",
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "confirmation_recipients": "${email}",
+          "data_wipe": -1,
+          "description": "We want to know more about you",
+          "id": "form-recaptcha",
+          "mail_footer": {
+            "data": "<p>Howdy!</p>"
+          },
+          "mail_header": {
+            "data": "<p>Someone filled in the form</p>"
+          },
+          "recipients": "noreply@plone.org",
+          "schema": {
+            "fieldsets": [
+              {
+                "fields": [
+                  "name",
+                  "email",
+                  "interests",
+                  "message"
+                ],
+                "id": "default",
+                "title": "Default"
+              }
+            ],
+            "properties": {
+              "email": {
+                "factory": "label_email",
+                "id": "email",
+                "title": "Email",
+                "type": "string",
+                "widget": "email"
+              },
+              "interests": {
+                "choices": [
+                  [
+                    "Plone",
+                    "Plone"
+                  ],
+                  [
+                    "Volto",
+                    "Volto"
+                  ],
+                  [
+                    "Aurora",
+                    "Aurora"
+                  ]
+                ],
+                "factory": "checkbox_group",
+                "id": "interests",
+                "title": "Interests",
+                "type": "array",
+                "values": [
+                  "Plone",
+                  "Volto",
+                  "Aurora"
+                ],
+                "widget": "checkbox_group"
+              },
+              "message": {
+                "factory": "textarea",
+                "id": "message",
+                "title": "Message",
+                "type": "string",
+                "widget": "textarea"
+              },
+              "name": {
+                "factory": "label_text_field",
+                "id": "name",
+                "title": "Name",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "email",
+              "message"
+            ]
+          },
+          "send": true,
+          "send_confirmation": true,
+          "sender": "noreply@plone.org",
+          "sender_name": "Plone",
+          "show_cancel": false,
+          "store": true,
+          "subject": "A new message from the site",
+          "submit_label": "Submit",
+          "success": "Thank you! You have submitted the following data:",
+          "thankyou": "Those were your answers:\n${formfields}",
+          "title": "Contact us",
+          "type": "ploneBlock"
+        }
+      ]
+    }
+  },
+  "blocks_layout": {
+    "items": [
+      "main"
+    ]
+  },
+  "changeNote": "",
+  "contributors": [],
+  "created": "2026-12-24T02:04:02+00:00",
+  "creators": [
+    "admin"
+  ],
+  "description": "Protection by Google reCAPTCHA v3",
+  "effective": "2026-12-24T02:04:02+00:00",
+  "exclude_from_nav": false,
+  "expires": null,
+  "exportimport.constrains": {},
+  "exportimport.conversation": [],
+  "id": "captcha-recaptcha",
+  "is_folderish": true,
+  "language": "##DEFAULT##",
+  "layout": "document_view",
+  "lock": {
+    "locked": false,
+    "stealable": true
+  },
+  "modified": "2026-12-24T02:04:02+00:00",
+  "nav_title": null,
+  "preview_caption_link": null,
+  "review_state": "published",
+  "rights": "",
+  "subjects": [],
+  "title": "reCaptcha",
+  "type_title": "Page",
+  "version": "current",
+  "versioning_enabled": true,
+  "workflow_history": {
+    "simple_publication_workflow": [
+      {
+        "action": null,
+        "actor": "admin",
+        "comments": "",
+        "review_state": "private",
+        "time": "2026-12-24T02:04:02+00:00"
+      },
+      {
+        "action": "publish",
+        "actor": "admin",
+        "comments": "",
+        "review_state": "published",
+        "time": "2026-12-24T02:04:02+00:00"
+      }
+    ]
+  },
+  "working_copy": null,
+  "working_copy_of": null
+}

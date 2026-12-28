@@ -1,0 +1,1 @@
+Moved the logic of the form to the new package `@plone/form-block`. The modules `helpers/date`, `helpers/datatable`, `helpers/storage` and `helpers/variables` are gone: import from `@plone/form-block` or `@plone/form-block/editor`. The function `stripRequiredProperty` is gone too. @ericof

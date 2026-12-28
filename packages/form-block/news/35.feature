@@ -1,0 +1,1 @@
+Added the package, with the logic that the Volto and Plone Aurora add-ons share. The code for editors has its own entries, `@plone/form-block/editor` and `@plone/form-block/settings`, so visitors do not download it. @ericof

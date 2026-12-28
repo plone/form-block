@@ -1,0 +1,1 @@
+Removed the `plone.formblock:initial` profile. The example content is now in the demo project of the repository, with a profile for Volto and one for Plone Aurora. @ericof

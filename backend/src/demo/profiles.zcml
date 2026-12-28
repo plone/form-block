@@ -1,0 +1,40 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:genericsetup="http://namespaces.zope.org/genericsetup"
+    i18n_domain="demo"
+    >
+
+  <genericsetup:registerProfile
+      name="default"
+      title="Form Block Demo: Install"
+      description="Install plone.formblock and the captcha providers in the demo site."
+      provides="Products.GenericSetup.interfaces.EXTENSION"
+      directory="profiles/default"
+      />
+
+  <genericsetup:registerProfile
+      name="aurora"
+      title="Form Block Demo: Plone Aurora example content"
+      description="Create the example content of the Plone Aurora site."
+      provides="Products.GenericSetup.interfaces.EXTENSION"
+      directory="profiles/aurora"
+      pre_handler=".setuphandlers.initial.create_aurora_content"
+      />
+
+  <genericsetup:registerProfile
+      name="volto"
+      title="Form Block Demo: Volto example content"
+      description="Create the example content of the Volto site."
+      provides="Products.GenericSetup.interfaces.EXTENSION"
+      directory="profiles/volto"
+      pre_handler=".setuphandlers.initial.create_volto_content"
+      />
+
+
+  <!-- Hide Uninstall Profile-->
+  <utility
+      factory=".setuphandlers.HiddenProfiles"
+      name="demo"
+      />
+
+</configure>

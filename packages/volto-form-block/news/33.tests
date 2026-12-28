@@ -1,0 +1,1 @@
+Added acceptance tests with Playwright, which replace the ones with Cypress. @ericof
