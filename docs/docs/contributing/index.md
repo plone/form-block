@@ -201,7 +201,8 @@ An image that can't be pulled is built from your checkout.
 The four packages share one version, in `version.txt`.
 A maintainer cuts a release with repoplone.
 Publishing the release on GitHub runs the `release.yml` workflow.
-It publishes `plone.formblock` to PyPI, and the core and both add-ons to npm.
+It builds all the packages first, then publishes `plone.formblock` to PyPI, and the core and both add-ons to npm.
 
 Both registries use trusted publishing for this repository, the `release.yml` workflow, and the `release` environment.
-A maintainer approves each release in that environment.
+A maintainer approves the release once, in that environment, after all the packages are built.
+That one approval covers every package.
