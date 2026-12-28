@@ -20,19 +20,16 @@ settings = "towncrier.toml"
 name = "backend"
 type = "python-plone"
 path = "backend"
-changelog_package = "plone.formblock"
 
 [[app]]
 name = "volto"
 type = "node-volto"
 path = "volto"
-changelog_package = "@plone/volto-form-block"
 
 [[app]]
 name = "aurora"
 type = "node-aurora"
 path = "aurora"
-changelog_package = "@plone/aurora-form-block"
 
 # The packages, each in packages/, and the apps that install them
 [[package]]
