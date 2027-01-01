@@ -36,6 +36,7 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
+import uuid
 
 
 BACKEND = os.environ.get("BACKEND_URL", "http://localhost:8080")
@@ -186,16 +187,44 @@ def get_token(site: str) -> str:
     return api(site, "POST", "/@login", body=credentials)["token"]
 
 
-def aurora_cookie(token: str) -> str:
-    """Sign the token as the ``auth_seven`` cookie of Plone Aurora.
+def sign_cookie(value: str | dict[str, str]) -> str:
+    """Sign a cookie value as ``@plone/react-router`` does.
 
-    :param token: The JSON Web Token of the user.
-    :returns: The cookie value.
+    :param value: The value to keep in the cookie.
+    :returns: The signed value.
     """
-    encoded = b64encode(json.dumps(token).encode()).decode()
+    encoded = b64encode(json.dumps(value).encode()).decode()
     digest = hmac.new(COOKIE_SECRET.encode(), encoded.encode(), hashlib.sha256)
     signature = b64encode(digest.digest()).decode().rstrip("=")
     return quote(f"{encoded}.{signature}", safe="")
+
+
+def aurora_cookies(token: str, url: str) -> list[dict]:
+    """The cookies of a login in Plone Aurora.
+
+    Each version of Plone Aurora ignores the cookies of the others.
+
+    :param token: The JSON Web Token of the user.
+    :param url: The address of the site.
+    :returns: The cookies, for ``add_cookies`` of a browser context.
+    """
+    session = str(uuid.uuid4())
+    values = {
+        "aurora_auth": {"token": token, "session": session},
+        "aurora_auth_session": session,
+        # The only cookie, before Plone Aurora renamed it
+        "auth_seven": token,
+    }
+    return [
+        {
+            "name": name,
+            "value": sign_cookie(value),
+            "url": url,
+            "httpOnly": True,
+            "sameSite": "Lax",
+        }
+        for name, value in values.items()
+    ]
 
 
 def page_blocks(site: str) -> dict:
@@ -331,20 +360,14 @@ def capture(browser: Browser, site: str) -> None:
     prepare(site, token)
     url = VOLTO if site == "volto" else AURORA
     if site == "volto":
-        cookie = {"name": "auth_token", "value": token, "url": url}
+        cookies = [{"name": "auth_token", "value": token, "url": url}]
     else:
-        cookie = {
-            "name": "auth_seven",
-            "value": aurora_cookie(token),
-            "url": url,
-            "httpOnly": True,
-            "sameSite": "Lax",
-        }
+        cookies = aurora_cookies(token, url)
     options = {"viewport": VIEWPORT, "base_url": url}
 
     editor = browser.new_context(**options)
     editor.set_default_timeout(TIMEOUT)
-    editor.add_cookies([cookie])
+    editor.add_cookies(cookies)
     (volto_editor if site == "volto" else aurora_editor)(editor.new_page())
 
     anonymous = browser.new_context(**options)
